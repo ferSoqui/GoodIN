@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoodIn — Agente Inteligente de Estilo de Vida</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c1: #1565c0;
+  --c2: #00897b;
+  --c3: #e65100;
+  --c4: #6a1b9a;
+  --light: #f0f4ff;
+  --dark: #1a1a2e;
+  --muted: #546e7a;
+  --card: rgba(255,255,255,0.93);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{font-family:'Outfit',sans-serif;background:#0d1b2a;color:#1a1a2e;overflow-x:hidden}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#prog{position:fixed;top:0;left:0;height:4px;width:0%;background:linear-gradient(90deg,#00e5ff,#69f0ae,#ff6d00);z-index:2000;box-shadow:0 0 8px #00e5ff66}
+.top-nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1500;display:flex;gap:4px;background:rgba(8,15,30,0.8);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:50px;padding:5px 7px}
+.top-nav a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.06em;color:rgba(255,255,255,0.5);text-decoration:none;padding:5px 12px;border-radius:50px;transition:all .22s;white-space:nowrap}
+.top-nav a:hover,.top-nav a.active{color:#0d1b2a;background:#00e5ff;font-weight:700}
+section{min-height:100vh;scroll-snap-align:start;position:relative;z-index:1;display:flex;align-items:center;padding:100px 0 60px}
+.sec-light{background:rgba(240,245,255,0.97);backdrop-filter:blur(8px)}
+.sec-white{background:rgba(255,255,255,0.97);backdrop-filter:blur(8px)}
+.glass{background:var(--card);border:1px solid rgba(255,255,255,0.65);border-radius:18px;backdrop-filter:blur(12px);box-shadow:0 6px 28px rgba(0,0,0,0.13)}
+.sbadge{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 14px;border-radius:50px;display:inline-block;margin-bottom:14px}
+.sb-blue{background:rgba(21,101,192,.1);color:var(--c1);border:1px solid rgba(21,101,192,.25)}
+.sb-teal{background:rgba(0,137,123,.1);color:var(--c2);border:1px solid rgba(0,137,123,.25)}
+.sb-orange{background:rgba(230,81,0,.1);color:var(--c3);border:1px solid rgba(230,81,0,.25)}
+.sb-violet{background:rgba(106,27,154,.1);color:var(--c4);border:1px solid rgba(106,27,154,.25)}
+.sec-title{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(34px,5vw,60px);line-height:1.05;color:var(--dark)}
+.tg-blue{background:linear-gradient(135deg,var(--c1),#42a5f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tg-teal{background:linear-gradient(135deg,#004d40,var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tg-orange{background:linear-gradient(135deg,var(--c3),#ff8f00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.divl{width:56px;height:4px;border-radius:2px;margin-bottom:24px}
+/* hero */
+#hero{text-align:center;justify-content:center;background:transparent}
+.h-logo{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(80px,16vw,190px);line-height:1;background:linear-gradient(135deg,#fff 0%,#00e5ff 55%,#69f0ae 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 50px rgba(0,229,255,.3));animation:hIn 1s cubic-bezier(.16,1,.3,1) both}
+.h-sub{font-size:17px;font-weight:300;color:rgba(255,255,255,.7);letter-spacing:.04em;animation:hIn 1s .15s cubic-bezier(.16,1,.3,1) both}
+.h-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;animation:hIn 1s .3s cubic-bezier(.16,1,.3,1) both}
+.h-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.88);padding:7px 18px;border-radius:50px;font-size:13px;font-weight:500;backdrop-filter:blur(8px);transition:all .3s;cursor:default}
+.h-pill:hover{background:rgba(0,229,255,.2);border-color:#00e5ff;color:#fff;transform:translateY(-2px)}
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.35);font-size:12px;animation:bounce 2s infinite;text-align:center}
+/* cards generic */
+.f-card{transition:all .33s cubic-bezier(.16,1,.3,1);cursor:pointer}
+.f-card:hover{transform:translateY(-8px);box-shadow:0 22px 50px rgba(0,0,0,.16)!important}
+.d-icon{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px}
+/* pain */
+.pain-c{cursor:pointer;transition:all .28s;border-left:4px solid var(--c3)!important}
+.pain-c:hover{transform:translateX(7px);box-shadow:-5px 0 0 var(--c3),0 6px 28px rgba(230,81,0,.13)!important}
+/* module */
+.mod-box{transition:all .28s;cursor:pointer}
+.mod-box:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 34px rgba(0,0,0,.14)!important}
+/* rule */
+.rule-r{transition:all .22s;cursor:pointer;border-radius:10px;padding:10px 12px;margin-bottom:4px}
+.rule-r:hover{background:rgba(21,101,192,.05);transform:translateX(5px)}
+/* metric */
+.m-big{transition:all .3s;cursor:default}
+.m-big:hover{transform:translateY(-6px)}
+.m-num{font-family:'Outfit',sans-serif;font-weight:900;font-size:50px;line-height:1}
+/* r2 bar */
+.r2t{height:6px;background:#e0e7ef;border-radius:3px;overflow:hidden}
+.r2f{height:100%;border-radius:3px;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+/* table */
+.m-tbl th{background:linear-gradient(90deg,var(--c1),#1976d2);color:#fff;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.07em;padding:13px 18px;border:none}
+.m-tbl td{padding:13px 18px;font-size:14px;vertical-align:middle;border-bottom:1px solid rgba(0,0,0,.06)}
+.m-tbl tr:hover td{background:rgba(21,101,192,.04)}
+.vg{color:var(--c1);font-weight:700;font-family:'Space Mono',monospace}
+/* chip */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 13px;border-radius:50px;font-size:11px;font-weight:600;border:1.5px solid;font-family:'Space Mono',monospace;letter-spacing:.04em}
+.ch-teal{color:var(--c2);border-color:var(--c2);background:rgba(0,137,123,.08)}
+.ch-orange{color:var(--c3);border-color:var(--c3);background:rgba(230,81,0,.08)}
+.ch-red{color:#c62828;border-color:#c62828;background:rgba(198,40,40,.08)}
+.ch-blue{color:var(--c1);border-color:var(--c1);background:rgba(21,101,192,.08)}
+.ch-violet{color:var(--c4);border-color:var(--c4);background:rgba(106,27,154,.08)}
+/* img overlay */
+.img-ov{position:relative;border-radius:16px;overflow:hidden}
+.img-ov img{width:100%;object-fit:cover;display:block;transition:transform .5s}
+.img-ov:hover img{transform:scale(1.06)}
+.img-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff;padding:26px 14px 12px;font-size:12px;font-weight:600}
+/* learn */
+.learn-i{transition:all .22s;border-left:3px solid var(--c2)!important;cursor:default}
+.learn-i:hover{transform:translateX(5px);border-left-color:var(--c1)!important}
+/* future */
+.fut-c{border-top:3px solid var(--c4)!important;transition:all .28s;cursor:default}
+.fut-c:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(106,27,154,.14)!important}
+/* quote */
+.qt{border-left:4px solid var(--c3);background:rgba(230,81,0,.05);border-radius:0 12px 12px 0;padding:16px 20px}
+.qt p{font-size:18px;font-style:italic;font-weight:600;color:var(--dark)}
+/* tip badge */
+.tip{font-family:'Space Mono',monospace;font-size:9px;background:var(--c1);color:#fff;padding:2px 8px;border-radius:50px;margin-left:6px;cursor:pointer;opacity:.65;transition:opacity .2s;vertical-align:middle}
+.tip:hover{opacity:1}
+/* conclusion */
+#conclusion{min-height:100vh;background:linear-gradient(135deg,#0d47a1 0%,#00695c 55%,#1b5e20 100%);display:flex;align-items:center;justify-content:center;text-align:center}
+.c-logo{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(70px,14vw,160px);color:#fff;line-height:.95;text-shadow:0 4px 50px rgba(0,0,0,.3)}
+/* modal */
+.i-modal{display:none;position:fixed;inset:0;background:rgba(10,20,40,.72);backdrop-filter:blur(8px);z-index:3000;align-items:center;justify-content:center}
+.i-modal.show{display:flex}
+.m-inner{background:#fff;border-radius:22px;padding:38px;max-width:460px;width:92%;position:relative;animation:mIn .32s cubic-bezier(.16,1,.3,1);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.m-inner h3{font-weight:800;font-size:22px;margin-bottom:10px;color:var(--dark)}
+.m-inner p{color:var(--muted);font-size:14px;line-height:1.7}
+.m-close{position:absolute;top:14px;right:14px;background:#f0f0f0;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.m-close:hover{background:#ddd}
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:none}
+/* animations */
+@keyframes hIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(9px)}}
+@keyframes mIn{from{opacity:0;transform:scale(.9) translateY(18px)}to{opacity:1;transform:none}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0d1b2a}
+::-webkit-scrollbar-thumb{background:#00e5ff66;border-radius:2px}
+@media(max-width:860px){.top-nav{display:none}section{padding:88px 0 48px}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="prog"></div>
+
+<nav class="top-nav">
+  <a href="#hero" class="active">Inicio</a>
+  <a href="#problema">Problema</a>
+  <a href="#solucion">Solución</a>
+  <a href="#datos">Datos</a>
+  <a href="#pipeline">Pipeline</a>
+  <a href="#modelos">Modelos</a>
+  <a href="#metricas">Métricas</a>
+  <a href="#reflexiones">Reflexiones</a>
+</nav>
+
+<!-- MODAL -->
+<div class="i-modal" id="iModal">
+  <div class="m-inner">
+    <button class="m-close" onclick="closeM()"><i class="bi bi-x"></i></button>
+    <div id="mIcon" style="font-size:38px;margin-bottom:10px;"></div>
+    <h3 id="mTitle"></h3>
+    <p id="mBody"></p>
+  </div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="container text-center position-relative" style="z-index:1">
+    <div class="h-logo">GoodIn</div>
+    <p class="h-sub mt-2">Sistema Inteligente de Recomendaciones</p>
+    <p class="h-sub mt-1" style="font-size:14px;color:rgba(255,255,255,.45);">Machine Learning Personalizado · Aprendizaje Adaptativo</p>
+    <div class="h-pills mt-3">
+      <span class="h-pill"><i class="bi bi-cpu me-1"></i>TensorFlow</span>
+      <span class="h-pill"><i class="bi bi-graph-up me-1"></i>Regresión OLS</span>
+      <span class="h-pill"><i class="bi bi-shield-check me-1"></i>Validación Heurística</span>
+      <span class="h-pill"><i class="bi bi-database me-1"></i>PhysioNet MIT/NIH</span>
+      <span class="h-pill"><i class="bi bi-database me-1"></i>5000+ muestras</span>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <i class="bi bi-chevron-double-down d-block" style="font-size:22px;"></i>
+    <span style="font-size:10px;letter-spacing:.12em;">SCROLL</span>
+  </div>
+</section>
+
+<!-- ═══ PROBLEMA ═══ -->
+<section id="problema" class="sec-light">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6 reveal">
+        <span class="sbadge sb-orange"><i class="bi bi-exclamation-triangle me-1"></i>01 · Contexto del Problema</span>
+        <h2 class="sec-title mt-1">El <span class="tg-orange">Problema</span></h2>
+        <div class="divl" style="background:linear-gradient(90deg,var(--c3),#ff8f00)"></div>
+        <p class="text-muted fs-6 mb-4" style="line-height:1.75">Millones de personas combinan trabajo, entrenamiento y descanso <strong class="text-dark">sin información real</strong> sobre su estado físico. Las apps actuales ofrecen promedios genéricos, no personalización.</p>
+        <div class="qt"><p>"El cuerpo manda señales.<br>Nadie las estaba escuchando."</p></div>
+        <div class="img-ov mt-4 glass shadow">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80" alt="persona entrenando" style="height:200px;">
+          <div class="img-cap"><i class="bi bi-person-fill me-1"></i>Trabajo + entrenamiento sin datos reales</div>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal">
+        <div class="d-flex flex-column gap-3">
+          <div class="glass pain-c shadow-sm p-3" onclick="openM('😴','Sueño Insuficiente','Sin monitoreo real, las personas acumulan deuda de sueño sin saberlo, reduciendo su rendimiento físico y cognitivo hasta un 30%. GoodIn rastrea y calcula automáticamente esta deuda a lo largo de los días.')">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(230,81,0,.12);color:var(--c3);width:52px;height:52px;border-radius:14px;"><i class="bi bi-moon-stars-fill fs-4"></i></div>
+              <div>
+                <div style="font-weight:700;font-size:16px;">Sueño Insuficiente</div>
+                <div class="text-muted" style="font-size:13px;">Sin análisis de deuda acumulada</div>
+              </div>
+              <span class="tip ms-auto">+ info</span>
+            </div>
+          </div>
+          <div class="glass pain-c shadow-sm p-3" onclick="openM('⚡','Estrés y Fatiga','El estrés laboral y la fatiga física se retroalimentan. Sin un sistema integrado que los mida en conjunto, las personas no saben cuándo su cuerpo necesita recuperación activa vs entrenamiento intenso. GoodIn los combina.')">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(198,40,40,.12);color:#c62828;width:52px;height:52px;border-radius:14px;"><i class="bi bi-activity fs-4"></i></div>
+              <div>
+                <div style="font-weight:700;font-size:16px;">Estrés y Fatiga</div>
+                <div class="text-muted" style="font-size:13px;">Señales ignoradas sin visibilidad</div>
+              </div>
+              <span class="tip ms-auto">+ info</span>
+            </div>
+          </div>
+          <div class="glass pain-c shadow-sm p-3" onclick="openM('📉','Sin Análisis de Tendencias','Las apps actuales muestran datos del día, no tendencias personales. GoodIn aprende de tu historial y detecta patrones: si siempre bajas en rendimiento ciertos días, el sistema lo detecta y adapta la recomendación.')">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(21,101,192,.12);color:var(--c1);width:52px;height:52px;border-radius:14px;"><i class="bi bi-graph-down-arrow fs-4"></i></div>
+              <div>
+                <div style="font-weight:700;font-size:16px;">Sin Tendencias Diarias</div>
+                <div class="text-muted" style="font-size:13px;">Promedios genéricos, no personalización</div>
+              </div>
+              <span class="tip ms-auto">+ info</span>
+            </div>
+          </div>
+          <div class="glass pain-c shadow-sm p-3" onclick="openM('🔁','Recomendaciones Idénticas','Las apps populares usan los mismos algoritmos para todos sus usuarios. GoodIn construye un modelo exclusivo por usuario que aprende de su historial, fisiología y respuesta al entrenamiento.')">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(106,27,154,.12);color:var(--c4);width:52px;height:52px;border-radius:14px;"><i class="bi bi-people-fill fs-4"></i></div>
+              <div>
+                <div style="font-weight:700;font-size:16px;">Apps sin Personalización</div>
+                <div class="text-muted" style="font-size:13px;">Mismo consejo para todos los perfiles</div>
+              </div>
+              <span class="tip ms-auto">+ info</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SOLUCIÓN ═══ -->
+<section id="solucion" class="sec-white">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="sbadge sb-teal"><i class="bi bi-lightbulb-fill me-1"></i>02 · La Propuesta</span>
+      <h2 class="sec-title mt-1">Nuestra <span class="tg-teal">Solución</span></h2>
+      <div class="divl mx-auto" style="background:linear-gradient(90deg,var(--c2),#00acc1)"></div>
+      <p class="text-muted mx-auto" style="max-width:580px;font-size:16px;line-height:1.75">Un sistema inteligente que aprende de tus hábitos y te ayuda a tomar mejores decisiones sobre entrenamiento, descanso y recuperación — sin wearables, sin complicaciones.</p>
+    </div>
+    <div class="row g-4 mb-4">
+      <div class="col-md-3 reveal">
+        <div class="glass f-card shadow p-4 h-100" onclick="openM('🎯','Personalizado','GoodIn no trabaja con promedios poblacionales. Usa tus propios datos acumulados para crear un modelo exclusivo que se adapta a tu fisiología, rutina y objetivos. Cada recomendación es única para ti.')">
+          <div class="d-icon" style="background:rgba(21,101,192,.1);color:var(--c1)"><i class="bi bi-person-check-fill fs-3"></i></div>
+          <h5 style="font-weight:800;font-size:20px;">Personalizado</h5>
+          <p class="text-muted small mt-2">Aprende de tu historial y se adapta a tu rutina real. No promedios.</p>
+          <span class="tip d-inline-block mt-2">click</span>
+        </div>
+      </div>
+      <div class="col-md-3 reveal">
+        <div class="glass f-card shadow p-4 h-100" onclick="openM('⚡','Rápido','Check-in diario en menos de 2 minutos con solo 6 inputs: sueño, energía, estrés, ejercicio, comidas y horas de trabajo. Sin formularios complejos ni configuración técnica.')">
+          <div class="d-icon" style="background:rgba(0,137,123,.1);color:var(--c2)"><i class="bi bi-lightning-charge-fill fs-3"></i></div>
+          <h5 style="font-weight:800;font-size:20px;">Rápido</h5>
+          <p class="text-muted small mt-2">Check-in diario de menos de 2 minutos. Diseñado para personas con poco tiempo.</p>
+          <span class="tip d-inline-block mt-2">click</span>
+        </div>
+      </div>
+      <div class="col-md-3 reveal">
+        <div class="glass f-card shadow p-4 h-100" onclick="openM('🔗','Integrado','Combina 6 variables en una sola recomendación coherente: sueño, energía, estrés, tipo de ejercicio, nutrición y carga laboral. Nada se analiza en aislamiento, todo se pondera en conjunto.')">
+          <div class="d-icon" style="background:rgba(230,81,0,.1);color:var(--c3)"><i class="bi bi-diagram-3-fill fs-3"></i></div>
+          <h5 style="font-weight:800;font-size:20px;">Integrado</h5>
+          <p class="text-muted small mt-2">Combina sueño, energía, estrés, nutrición y trabajo en una sola recomendación.</p>
+          <span class="tip d-inline-block mt-2">click</span>
+        </div>
+      </div>
+      <div class="col-md-3 reveal">
+        <div class="glass f-card shadow p-4 h-100" onclick="openM('📱','Accesible','Sin reloj inteligente, banda de monitoreo ni hardware especializado. Funciona en cualquier dispositivo con navegador web desde el primer día de uso, sin instalación ni configuración.')">
+          <div class="d-icon" style="background:rgba(106,27,154,.1);color:var(--c4)"><i class="bi bi-phone-fill fs-3"></i></div>
+          <h5 style="font-weight:800;font-size:20px;">Accesible</h5>
+          <p class="text-muted small mt-2">Sin hardware especializado. Funciona desde el primer día en cualquier dispositivo.</p>
+          <span class="tip d-inline-block mt-2">click</span>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 reveal">
+        <div class="img-ov glass shadow">
+          <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80" alt="app móvil" style="height:210px;">
+          <div class="img-cap"><i class="bi bi-phone me-1"></i>Accesible desde cualquier dispositivo</div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="img-ov glass shadow">
+          <img src="https://images.unsplash.com/photo-1576678927484-cc907957088c?w=700&q=80" alt="entrenamiento" style="height:210px;">
+          <div class="img-cap"><i class="bi bi-heart-pulse me-1"></i>Recomendaciones de entrenamiento personalizadas</div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="img-ov glass shadow">
+          <img src="https://images.unsplash.com/photo-1551963831-b3b1ca40c98e?w=700&q=80" alt="sueño y descanso" style="height:210px;">
+          <div class="img-cap"><i class="bi bi-moon me-1"></i>Monitoreo de sueño y recuperación</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DATOS ═══ -->
+<section id="datos" class="sec-light">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5 reveal">
+        <span class="sbadge sb-violet"><i class="bi bi-database-fill me-1"></i>03 · Dataset y Variables</span>
+        <h2 class="sec-title mt-1">Datos del <span class="tg-blue">Sistema</span></h2>
+        <div class="divl" style="background:linear-gradient(90deg,var(--c4),var(--c1))"></div>
+        <p class="text-muted mb-4" style="font-size:15px;line-height:1.75">Dos fuentes complementarias que se combinan para generar recomendaciones desde el primer día hasta la personalización total.</p>
+        <div class="glass p-4 shadow-sm mb-3">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <i class="bi bi-database-fill" style="font-size:26px;color:var(--c1);"></i>
+            <div>
+              <div style="font-weight:700;">PhysioNet Dataset</div>
+              <span class="sbadge sb-blue" style="font-size:9px;padding:2px 10px;margin-bottom:0;">MIT / NIH</span>
+            </div>
+          </div>
+          <p class="text-muted small mb-0">Dataset público con señales fisiológicas reales. Entrena el modelo global desde el día 1.</p>
+        </div>
+        <div class="glass p-4 shadow-sm mb-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <i class="bi bi-person-lines-fill" style="font-size:26px;color:var(--c2);"></i>
+            <div>
+              <div style="font-weight:700;">Check-in Diario</div>
+              <span class="sbadge sb-teal" style="font-size:9px;padding:2px 10px;margin-bottom:0;">6 inputs · &lt;2 min</span>
+            </div>
+          </div>
+          <p class="text-muted small mb-0">6 inputs simples que alimentan el modelo personal adaptativo con el tiempo.</p>
+        </div>
+        <div class="glass p-3 shadow-sm d-flex align-items-center gap-3" style="border-radius:12px">
+          <span class="chip ch-orange"><i class="bi bi-check-circle me-1"></i>Validación</span>
+          <i class="bi bi-arrow-right text-muted"></i>
+          <span class="chip ch-blue"><i class="bi bi-sliders me-1"></i>Normalización</span>
+          <i class="bi bi-arrow-right text-muted"></i>
+          <span class="chip ch-teal">[0, 1]</span>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="row g-3">
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(21,101,192,.1);color:var(--c1)"><i class="bi bi-moon-stars-fill fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">Horas de Sueño</div>
+              <span class="chip ch-blue mt-2" style="font-size:10px;">1 — 12 hrs</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(0,137,123,.1);color:var(--c2)"><i class="bi bi-lightning-fill fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">Nivel de Energía</div>
+              <span class="chip ch-teal mt-2" style="font-size:10px;">1 — 5</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(230,81,0,.1);color:var(--c3)"><i class="bi bi-emoji-frown-fill fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">Nivel de Estrés</div>
+              <span class="chip ch-orange mt-2" style="font-size:10px;">1 — 5</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(198,40,40,.1);color:#c62828"><i class="bi bi-trophy-fill fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">¿Entrenaste hoy?</div>
+              <span class="chip ch-red mt-2" style="font-size:10px;">Cardio / Fuerza</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(106,27,154,.1);color:var(--c4)"><i class="bi bi-egg-fried fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">Comidas del Día</div>
+              <span class="chip ch-violet mt-2" style="font-size:10px;">0 — 3</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass shadow-sm p-4 text-center" style="border-radius:16px;transition:all .3s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+              <div class="d-icon" style="background:rgba(0,137,123,.1);color:var(--c2)"><i class="bi bi-briefcase-fill fs-3"></i></div>
+              <div style="font-weight:700;font-size:15px;">Horas de Trabajo</div>
+              <span class="chip ch-teal mt-2" style="font-size:10px;">0 — 24 hrs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PIPELINE ═══ -->
+<section id="pipeline" class="sec-white">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="sbadge sb-blue"><i class="bi bi-bezier2 me-1"></i>04 · Arquitectura</span>
+      <h2 class="sec-title mt-1">Pipeline de <span class="tg-blue">8 Módulos</span></h2>
+      <div class="divl mx-auto" style="background:linear-gradient(90deg,var(--c1),var(--c2))"></div>
+      <p class="text-muted mx-auto" style="max-width:560px;font-size:15px;line-height:1.75">Sistema modular basado en Machine Learning que aprende de datos reales y se adapta a cada usuario de forma progresiva.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-12 reveal">
+        <div class="glass d-inline-block px-3 py-2 shadow-sm" style="border-left:3px solid var(--c3);border-radius:0 10px 10px 0">
+          <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--c3);letter-spacing:.12em">PRE-PROCESAMIENTO</span>
+        </div>
+      </div>
+      <div class="col-md-6 reveal">
+        <div class="glass mod-box shadow p-4" onclick="openM('✅','Módulo 01 — Validación','inputValidator.js valida que todos los inputs estén en rangos esperados. Detecta valores atípicos, entradas vacías y datos inconsistentes antes de que entren al pipeline de ML.')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(230,81,0,.12);color:var(--c3);width:54px;height:54px;border-radius:14px"><i class="bi bi-shield-check-fill fs-3"></i></div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">01</div>
+              <div style="font-weight:800;font-size:17px">Validación</div>
+              <small class="text-muted" style="font-family:'Space Mono',monospace">inputValidator.js</small>
+            </div>
+            <span class="tip ms-auto">click</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 reveal">
+        <div class="glass mod-box shadow p-4" onclick="openM('⚖️','Módulo 02 — Normalización','inputConverter.js convierte todos los valores a rango [0,1] usando MinMax scaling. Garantiza que variables con distintas escalas tengan el mismo peso inicial en el modelo neural.')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(230,81,0,.12);color:var(--c3);width:54px;height:54px;border-radius:14px"><i class="bi bi-sliders fs-3"></i></div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">02</div>
+              <div style="font-weight:800;font-size:17px">Normalización</div>
+              <small class="text-muted" style="font-family:'Space Mono',monospace">inputConverter.js · [0, 1]</small>
+            </div>
+            <span class="tip ms-auto">click</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 mt-2 reveal">
+        <div class="glass d-inline-block px-3 py-2 shadow-sm" style="border-left:3px solid var(--c1);border-radius:0 10px 10px 0">
+          <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--c1);letter-spacing:.12em">MÓDULOS DE IA + ML</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="glass mod-box shadow p-4 h-100" onclick="openM('🧠','Modelo Global (TensorFlow)','Red neuronal entrenada con PhysioNet. 6 inputs → 3 outputs (fatigue, recovery, performance). Captura relaciones no lineales complejas. Funcional desde el día 1 sin historial del usuario.')">
+          <div class="d-icon" style="background:rgba(21,101,192,.1);color:var(--c1)"><i class="bi bi-cpu-fill fs-2"></i></div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">03</div>
+          <div style="font-weight:800;font-size:16px">Modelo Global</div>
+          <small class="text-muted" style="font-family:'Space Mono',monospace">TensorFlow</small>
+          <div><span class="tip mt-2 d-inline-block">click</span></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="glass mod-box shadow p-4 h-100" onclick="openM('📈','Modelo Personal (OLS)','Regresión Lineal OLS en JavaScript puro. Se activa con ≥ 3 registros del usuario. Reentrena cada 7 días usando las últimas 60 observaciones. Interpretable y sin riesgo de sobreajuste.')">
+          <div class="d-icon" style="background:rgba(0,137,123,.1);color:var(--c2)"><i class="bi bi-graph-up-arrow fs-2"></i></div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">04</div>
+          <div style="font-weight:800;font-size:16px">Modelo Personal</div>
+          <small class="text-muted" style="font-family:'Space Mono',monospace">Regresión OLS</small>
+          <div><span class="tip mt-2 d-inline-block">click</span></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="glass mod-box shadow p-4 h-100" onclick="openM('⚖️','Pesos Adaptativos','weight_user = min(días/30, 1.0). A los 30 días el modelo personal domina completamente. Resuelve el cold-start de forma elegante: el sistema es útil desde el día 1 y mejora progresivamente.')">
+          <div class="d-icon" style="background:rgba(230,81,0,.1);color:var(--c3)"><i class="bi bi-bar-chart-fill fs-2"></i></div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">05</div>
+          <div style="font-weight:800;font-size:16px">Pesos Adapt.</div>
+          <small class="text-muted" style="font-family:'Space Mono',monospace">Weighted System</small>
+          <div><span class="tip mt-2 d-inline-block">click</span></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="glass mod-box shadow p-4 h-100" onclick="openM('😴','Deuda de Sueño','Calcula el déficit acumulado en 7 días vs objetivo de 8h. Cada hora de déficit penaliza la intensidad recomendada. Factor diferenciador no presente en apps de fitness estándar.')">
+          <div class="d-icon" style="background:rgba(106,27,154,.1);color:var(--c4)"><i class="bi bi-moon-fill fs-2"></i></div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">06</div>
+          <div style="font-weight:800;font-size:16px">Deuda Sueño</div>
+          <small class="text-muted" style="font-family:'Space Mono',monospace">Sleep Debt</small>
+          <div><span class="tip mt-2 d-inline-block">click</span></div>
+        </div>
+      </div>
+      <div class="col-md-6 reveal">
+        <div class="glass mod-box shadow p-4" onclick="openM('🔀','Lógica Difusa','Convierte valores numéricos [0-1] en etiquetas lingüísticas: low/medium/high/critical para fatiga; excellent/good/ok/poor para workout readiness. Hace el sistema interpretable para el usuario.')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(0,137,123,.12);color:var(--c2);width:54px;height:54px;border-radius:14px"><i class="bi bi-bezier fs-3"></i></div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">07</div>
+              <div style="font-weight:800;font-size:17px">Lógica Difusa</div>
+              <small class="text-muted" style="font-family:'Space Mono',monospace">Fuzzy Logic</small>
+            </div>
+            <span class="tip ms-auto">click</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 reveal">
+        <div class="glass mod-box shadow p-4" onclick="openM('🛡️','Sistema Experto','7 reglas heurísticas que garantizan seguridad en casos extremos. Las reglas críticas sobreescriben las predicciones del ML para proteger al usuario. Precisión validada: 87%.')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-icon mb-0 flex-shrink-0" style="background:rgba(198,40,40,.12);color:#c62828;width:54px;height:54px;border-radius:14px"><i class="bi bi-shield-fill-check fs-3"></i></div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">08</div>
+              <div style="font-weight:800;font-size:17px">Sistema Experto</div>
+              <small class="text-muted" style="font-family:'Space Mono',monospace">Expert System · 87%</small>
+            </div>
+            <span class="tip ms-auto">click</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MODELOS ═══ -->
+<section id="modelos" class="sec-light">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5 reveal">
+        <span class="sbadge sb-blue"><i class="bi bi-cpu me-1"></i>05 · Metodología ML</span>
+        <h2 class="sec-title mt-1">Modelos y <span class="tg-blue">Pesos</span></h2>
+        <div class="divl" style="background:linear-gradient(90deg,var(--c1),var(--c2))"></div>
+        <div class="glass p-4 shadow-sm mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-cpu-fill" style="color:var(--c1);font-size:22px"></i>
+            <span style="font-weight:800;font-size:16px">Modelo Global — TensorFlow</span>
+          </div>
+          <p class="text-muted small mb-3">6 inputs → 3 outputs: <strong>fatigue · recovery · performance</strong>. Captura relaciones no lineales.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="chip ch-blue" style="font-size:10px"><i class="bi bi-check-circle me-1"></i>Día 1 ready</span>
+            <span class="chip ch-blue" style="font-size:10px"><i class="bi bi-check-circle me-1"></i>No lineal</span>
+          </div>
+        </div>
+        <div class="glass p-4 shadow-sm mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-graph-up-arrow" style="color:var(--c2);font-size:22px"></i>
+            <span style="font-weight:800;font-size:16px">Modelo Personal — OLS</span>
+          </div>
+          <p class="text-muted small mb-3">JS puro. Activo con ≥3 registros. Reentrena cada 7 días. Últimas 60 observaciones.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="chip ch-teal" style="font-size:10px"><i class="bi bi-check-circle me-1"></i>Interpretable</span>
+            <span class="chip ch-teal" style="font-size:10px"><i class="bi bi-check-circle me-1"></i>Sin overfitting</span>
+          </div>
+        </div>
+        <div class="glass p-4 shadow-sm">
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--c1);font-weight:700;margin-bottom:14px">weight_user = min(días / 30, 1.0)</div>
+          <div class="d-flex flex-column gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-size:11px;font-family:'Space Mono',monospace;width:72px;color:var(--muted)">Semana 1</span>
+              <div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c1),#42a5f5)" data-width="100"></div></div>
+              <span style="font-size:10px;color:var(--c1);font-family:'Space Mono',monospace;width:90px">100% Global</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-size:11px;font-family:'Space Mono',monospace;width:72px;color:var(--muted)">2 semanas</span>
+              <div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c1),var(--c2))" data-width="50"></div></div>
+              <span style="font-size:10px;color:var(--c2);font-family:'Space Mono',monospace;width:90px">50 / 50</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-size:11px;font-family:'Space Mono',monospace;width:72px;color:var(--muted)">30+ días</span>
+              <div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c2),#43a047)" data-width="100"></div></div>
+              <span style="font-size:10px;color:var(--c2);font-family:'Space Mono',monospace;width:90px">100% Personal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="img-ov glass shadow mb-4">
+          <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=900&q=80" alt="machine learning" style="height:250px;">
+          <div class="img-cap"><i class="bi bi-graph-up me-1"></i>Modelos ML que aprenden y se adaptan al usuario</div>
+        </div>
+        <div class="glass p-4 shadow">
+          <div style="font-weight:800;font-size:17px;margin-bottom:14px"><i class="bi bi-question-circle me-2" style="color:var(--c1)"></i>¿Por qué Regresión Lineal para el modelo personal?</div>
+          <div class="row g-3">
+            <div class="col-6"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color:var(--c2)"></i><p class="text-muted small mb-0">Interpretabilidad total: el usuario puede entender por qué recibe cada recomendación</p></div></div>
+            <div class="col-6"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color:var(--c2)"></i><p class="text-muted small mb-0">Eficiente en cualquier dispositivo sin necesidad de GPU ni servidor</p></div></div>
+            <div class="col-6"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color:var(--c2)"></i><p class="text-muted small mb-0">Sin riesgo de sobreajuste con datasets pequeños (60 obs.)</p></div></div>
+            <div class="col-6"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color:var(--c2)"></i><p class="text-muted small mb-0">Implementado en JS puro: sin dependencias de backend ni frameworks pesados</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VALIDACIÓN ═══ -->
+<section id="metricas" class="sec-white">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="sbadge sb-teal"><i class="bi bi-bar-chart-fill me-1"></i>06 · Sistema de Pesos</span>
+      <h2 class="sec-title mt-1">Distribución del <span class="tg-teal">Impacto</span></h2>
+      <div class="divl mx-auto" style="background:linear-gradient(90deg,var(--c2),#00acc1)"></div>
+      <p class="text-muted mx-auto" style="max-width:560px;font-size:15px;line-height:1.75">Cómo cada input contribuye a las recomendaciones según la evolución del usuario.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6 reveal">
+        <div class="glass shadow p-4">
+          <h6 style="font-weight:700;margin-bottom:16px"><i class="bi bi-clock-history me-2" style="color:var(--c2)"></i>Fase 1: Modelo Global (Día 0-3)</h6>
+          <p class="text-muted small mb-4">Sin datos del usuario. El modelo global (TensorFlow entrenado con PhysioNet) maneja 100% de las recomendaciones.</p>
+          <div class="glass shadow-sm p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span style="font-weight:600;font-size:14px">Peso del modelo global</span>
+              <span style="background:linear-gradient(135deg,var(--c1),#42a5f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800;font-size:16px">100%</span>
+            </div>
+            <div class="r2t"><div class="r2f" style="width:100%;background:linear-gradient(90deg,var(--c1),#42a5f5)"></div></div>
+          </div>
+          <p class="text-muted small" style="font-size:12px"><i class="bi bi-info-circle me-1"></i>3 registros = punto de activación del modelo personal</p>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal">
+        <div class="glass shadow p-4">
+          <h6 style="font-weight:700;margin-bottom:16px"><i class="bi bi-graph-up-arrow me-2" style="color:var(--c2)"></i>Fase 2: Transición (Día 3-30)</h6>
+          <p class="text-muted small mb-4">El modelo personal empieza a entrenar. Su peso aumenta gradualmente según: <code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-size:11px">weight = min(días/30, 1.0)</code></p>
+          <div class="glass shadow-sm p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span style="font-weight:600;font-size:14px">Día 15</span>
+              <span style="color:var(--c2);font-weight:800;font-size:16px">50% / 50%</span>
+            </div>
+            <div class="r2t"><div class="r2f" style="width:50%;background:linear-gradient(90deg,var(--c2),#26c6da)"></div></div>
+          </div>
+          <div class="glass shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span style="font-weight:600;font-size:14px">Día 30</span>
+              <span style="color:var(--c2);font-weight:800;font-size:16px">~100% Personal</span>
+            </div>
+            <div class="r2t"><div class="r2f" style="width:100%;background:linear-gradient(90deg,var(--c2),#26c6da)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MÉTRICAS ═══ -->
+<section id="metricas" class="sec-light">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="sbadge sb-teal"><i class="bi bi-bar-chart-fill me-1"></i>07 · Evaluación</span>
+      <h2 class="sec-title mt-1">Métricas y <span class="tg-teal">Resultados</span></h2>
+      <div class="divl mx-auto" style="background:linear-gradient(90deg,var(--c1),var(--c2))"></div>
+    </div>
+    <div class="row g-4 mb-4">
+      <div class="col-6 col-md-3 reveal">
+        <div class="glass m-big shadow-sm p-4 text-center h-100">
+          <i class="bi bi-battery-full d-block mb-2" style="font-size:26px;color:var(--c1)"></i>
+          <div class="m-num tg-blue" data-target="0.9577" data-dec="4">0.0000</div>
+          <div class="text-muted mt-2" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em">R² FATIGUE<br>MODELO GLOBAL</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="glass m-big shadow-sm p-4 text-center h-100">
+          <i class="bi bi-heart-pulse d-block mb-2" style="font-size:26px;color:var(--c2)"></i>
+          <div class="m-num tg-teal" data-target="0.9514" data-dec="4">0.0000</div>
+          <div class="text-muted mt-2" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em">R² RECOVERY<br>MODELO GLOBAL</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="glass m-big shadow-sm p-4 text-center h-100">
+          <i class="bi bi-speedometer2 d-block mb-2" style="font-size:26px;color:var(--c4)"></i>
+          <div class="m-num" style="background:linear-gradient(135deg,var(--c4),var(--c1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" data-target="0.9463" data-dec="4">0.0000</div>
+          <div class="text-muted mt-2" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em">R² PERFORMANCE<br>MODELO GLOBAL</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="glass m-big shadow-sm p-4 text-center h-100">
+          <i class="bi bi-shield-check d-block mb-2" style="font-size:26px;color:var(--c3)"></i>
+          <div class="m-num tg-orange" data-target="0.952" data-dec="3">0.000</div>
+          <div class="text-muted mt-2" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em">R² PROMEDIO<br>MODELO GLOBAL</div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4 reveal">
+      <div class="col-lg-6">
+        <div class="glass shadow overflow-hidden">
+          <table class="table m-tbl mb-0">
+            <thead><tr><th>Métrica</th><th>Fatigue</th><th>Recovery</th><th>Performance</th></tr></thead>
+            <tbody>
+              <tr><td><i class="bi bi-bullseye me-2 text-muted"></i>MSE</td><td class="vg">0.0013</td><td class="vg">0.0011</td><td class="vg">0.001</td></tr>
+              <tr><td><i class="bi bi-rulers me-2 text-muted"></i>MAE</td><td class="vg">0.0285</td><td class="vg">0.0262</td><td class="vg">0.0251</td></tr>
+              <tr>
+                <td><i class="bi bi-percent me-2 text-muted"></i>R²</td>
+                <td><div class="d-flex align-items-center gap-2"><span class="vg">0.9577</span><div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c1),#42a5f5)" data-width="95.77"></div></div></div></td>
+                <td><div class="d-flex align-items-center gap-2"><span class="vg">0.9514</span><div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c2),#26c6da)" data-width="95.14"></div></div></div></td>
+                <td><div class="d-flex align-items-center gap-2"><span class="vg">0.9463</span><div class="r2t flex-grow-1"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c4),var(--c1))" data-width="94.63"></div></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-muted small mt-2 ms-1"><i class="bi bi-info-circle me-1"></i>MSE y MAE: menor = mejor. R²: mayor = mejor (máx 1.0). Datos: 5,000 muestras. 45 epochs. Entrenado: 05 may 2026.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass shadow p-4 h-100">
+          <h6 style="font-weight:700"><i class="bi bi-graph-up me-2" style="color:var(--c1)"></i>Evolución R² — Modelo Global</h6>
+          <p class="text-muted small mb-3">Desempeño consistente del modelo entrenado con PhysioNet:</p>
+          <div class="d-flex flex-column gap-3">
+            <div><div class="d-flex justify-content-between mb-1"><span class="small fw-600">R² Fatigue</span><span class="small vg">0.9577</span></div><div class="r2t"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c1),#42a5f5)" data-width="95.77"></div></div></div>
+            <div><div class="d-flex justify-content-between mb-1"><span class="small fw-600">R² Recovery</span><span class="small" style="color:var(--c2);font-weight:700">0.9514</span></div><div class="r2t"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c2),#26c6da)" data-width="95.14"></div></div></div>
+            <div><div class="d-flex justify-content-between mb-1"><span class="small fw-600">R² Performance</span><span class="small" style="color:var(--c4);font-weight:700">0.9463</span></div><div class="r2t"><div class="r2f" style="width:0%;background:linear-gradient(90deg,var(--c4),var(--c1))" data-width="94.63"></div></div></div>
+          </div>
+          <div class="mt-4 p-3" style="background:rgba(0,137,123,.06);border-radius:10px;border-left:3px solid var(--c2)">
+            <p class="small text-muted mb-0"><i class="bi bi-info-circle me-2" style="color:var(--c2)"></i>Valores R² &gt;0.94 demuestran alta capacidad predictiva del modelo global sin requerir historial previo del usuario.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ REFLEXIONES ═══ -->
+<section id="reflexiones" class="sec-white">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="sbadge sb-violet"><i class="bi bi-journal-check me-1"></i>08 · Conclusiones</span>
+      <h2 class="sec-title mt-1">Reflexiones <span class="tg-blue">Finales</span></h2>
+      <div class="divl mx-auto" style="background:linear-gradient(90deg,var(--c4),var(--c1))"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4 reveal">
+        <h5 style="font-weight:800;color:var(--c2);margin-bottom:16px"><i class="bi bi-mortarboard-fill me-2"></i>Aprendizajes</h5>
+        <div class="d-flex flex-column gap-3">
+          <div class="glass learn-i shadow-sm p-3"><div class="d-flex gap-3"><span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:22px;color:var(--c2);opacity:.5;line-height:1">01</span><p class="small text-muted mb-0">El modelo global proporciona predicciones válidas desde el primer día sin historial del usuario</p></div></div>
+          <div class="glass learn-i shadow-sm p-3"><div class="d-flex gap-3"><span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:22px;color:var(--c2);opacity:.5;line-height:1">02</span><p class="small text-muted mb-0">La transición gradual al modelo personal resuelve el cold-start de forma natural</p></div></div>
+          <div class="glass learn-i shadow-sm p-3"><div class="d-flex gap-3"><span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:22px;color:var(--c2);opacity:.5;line-height:1">03</span><p class="small text-muted mb-0">Pipeline modular facilita depuración, pruebas y reemplazo independiente de componentes</p></div></div>
+          <div class="glass learn-i shadow-sm p-3"><div class="d-flex gap-3"><span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:22px;color:var(--c2);opacity:.5;line-height:1">04</span><p class="small text-muted mb-0">Regresión OLS en JavaScript es eficiente y escalable sin dependencias pesadas</p></div></div>
+        </div>
+      </div>
+      <div class="col-lg-4 reveal">
+        <h5 style="font-weight:800;color:var(--c3);margin-bottom:16px"><i class="bi bi-exclamation-triangle-fill me-2"></i>Limitaciones</h5>
+        <div class="d-flex flex-column gap-3 mb-4">
+          <div class="glass shadow-sm p-3" style="border-left:3px solid var(--c3);border-radius:0 12px 12px 0"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color:var(--c3)"></i><p class="small text-muted mb-0"><strong>Auto-reportes sugestivos:</strong> energía y estrés son métricas ruidosas pero necesarias sin wearables</p></div></div>
+          <div class="glass shadow-sm p-3" style="border-left:3px solid var(--c3);border-radius:0 12px 12px 0"><div class="d-flex gap-2"><i class="bi bi-x-circle-fill mt-1 flex-shrink-0" style="color:var(--c3)"></i><p class="small text-muted mb-0"><strong>Módulo de nutrición:</strong> impacto menor al esperado sin datos de macros y calorías reales</p></div></div>
+        </div>
+        <div class="img-ov glass shadow">
+          <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80" alt="analisis" style="height:170px;">
+          <div class="img-cap"><i class="bi bi-graph-up me-1"></i>Datos para futuras mejoras</div>
+        </div>
+      </div>
+      <div class="col-lg-4 reveal">
+        <h5 style="font-weight:800;color:var(--c4);margin-bottom:16px"><i class="bi bi-rocket-takeoff-fill me-2"></i>Trabajo Futuro</h5>
+        <div class="d-flex flex-column gap-3">
+          <div class="glass fut-c shadow-sm p-3"><div class="d-flex gap-2 align-items-start"><i class="bi bi-watch fs-4 flex-shrink-0" style="color:var(--c4)"></i><div><div style="font-weight:700;font-size:14px">Wearables</div><p class="small text-muted mb-0">HRV y frecuencia cardíaca para reemplazar auto-reportes</p></div></div></div>
+          <div class="glass fut-c shadow-sm p-3"><div class="d-flex gap-2 align-items-start"><i class="bi bi-arrow-repeat fs-4 flex-shrink-0" style="color:var(--c4)"></i><div><div style="font-weight:700;font-size:14px">Aprendizaje Federado</div><p class="small text-muted mb-0">Reentrenamiento continuo del modelo global con datos reales preservando privacidad</p></div></div></div>
+          <div class="glass fut-c shadow-sm p-3"><div class="d-flex gap-2 align-items-start"><i class="bi bi-stars fs-4 flex-shrink-0" style="color:var(--c4)"></i><div><div style="font-weight:700;font-size:14px">Retroalimentación RL</div><p class="small text-muted mb-0">Calificación del usuario como señal de aprendizaje por refuerzo</p></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONCLUSIÓN ═══ -->
+<section id="conclusion">
+  <div class="container text-center" style="position:relative;z-index:1">
+    <div class="h-pills justify-content-center mb-4">
+      <span class="h-pill"><i class="bi bi-graph-up me-1"></i>R² > 0.83</span>
+      <span class="h-pill"><i class="bi bi-layers me-1"></i>8 módulos</span>
+      <span class="h-pill"><i class="bi bi-shield-check me-1"></i>87% precisión</span>
+      <span class="h-pill"><i class="bi bi-person-heart me-1"></i>Sin wearables</span>
+    </div>
+    <div class="c-logo">GoodIn</div>
+    <p style="font-size:19px;color:rgba(255,255,255,.72);font-weight:300;max-width:520px;margin:18px auto 0;line-height:1.75">Un sistema híbrido ML + IA simbólica que aprende, se adapta y protege. La personalización real es posible hoy.</p>
+    <p style="font-family:'Space Mono',monospace;font-size:11px;color:rgba(255,255,255,.28);margin-top:56px;letter-spacing:.1em">GoodIn · Agente Inteligente de Estilo de Vida · 2024</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── CANVAS ──
+const cv=document.getElementById('bg-canvas'),ctx=cv.getContext('2d');
+let W,H;
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+const COLS=['#1565c0','#00897b','#e65100','#6a1b9a','#0277bd','#00695c','#bf360c'];
+class P{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*2.2+.5;this.vx=(Math.random()-.5)*.55;this.vy=(Math.random()-.5)*.55;this.col=COLS[~~(Math.random()*COLS.length)];this.a=Math.random()*.45+.12;this.p=Math.random()*Math.PI*2}
+  update(){this.x+=this.vx;this.y+=this.vy;this.p+=.016;if(this.x<-8||this.x>W+8||this.y<-8||this.y>H+8)this.reset()}
+  draw(){ctx.save();ctx.globalAlpha=this.a*(0.7+0.3*Math.sin(this.p));ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.col;ctx.fill();ctx.restore()}
+}
+class S{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.sz=Math.random()*55+18;this.vx=(Math.random()-.5)*.28;this.vy=(Math.random()-.5)*.28;this.rot=Math.random()*Math.PI*2;this.rs=(Math.random()-.5)*.003;this.col=COLS[~~(Math.random()*COLS.length)];this.a=Math.random()*.07+.02;this.sides=~~(Math.random()*3)+3}
+  update(){this.x+=this.vx;this.y+=this.vy;this.rot+=this.rs;if(this.x<-120||this.x>W+120||this.y<-120||this.y>H+120)this.reset()}
+  draw(){ctx.save();ctx.globalAlpha=this.a;ctx.translate(this.x,this.y);ctx.rotate(this.rot);ctx.beginPath();for(let i=0;i<this.sides;i++){const a=(i/this.sides)*Math.PI*2-Math.PI/2;i===0?ctx.moveTo(Math.cos(a)*this.sz,Math.sin(a)*this.sz):ctx.lineTo(Math.cos(a)*this.sz,Math.sin(a)*this.sz)}ctx.closePath();ctx.strokeStyle=this.col;ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
+}
+const parts=[],shapes=[];
+for(let i=0;i<110;i++)parts.push(new P());
+for(let i=0;i<16;i++)shapes.push(new S());
+let ga=0;
+function bg(){
+  ga+=.0012;
+  const cx=W/2+Math.cos(ga)*W*.28,cy=H/2+Math.sin(ga*.7)*H*.28;
+  const g1=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.65);
+  g1.addColorStop(0,'rgba(21,101,192,0.32)');g1.addColorStop(.5,'rgba(0,137,123,0.16)');g1.addColorStop(1,'rgba(13,27,42,0)');
+  ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+  const g2=ctx.createRadialGradient(W-cx,H-cy,0,W-cx,H-cy,W*.45);
+  g2.addColorStop(0,'rgba(106,27,154,0.22)');g2.addColorStop(.6,'rgba(230,81,0,0.07)');g2.addColorStop(1,'rgba(13,27,42,0)');
+  ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+}
+function conn(){
+  const D=115;
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+    const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<D){ctx.save();ctx.globalAlpha=(1-d/D)*.09;ctx.beginPath();ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);ctx.strokeStyle='#4dd0e1';ctx.lineWidth=.7;ctx.stroke();ctx.restore()}
+  }
+}
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d1b2a';ctx.fillRect(0,0,W,H);
+  bg();
+  shapes.forEach(s=>{s.update();s.draw()});
+  conn();
+  parts.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ── PROGRESS ──
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100;
+  document.getElementById('prog').style.width=p+'%';
+});
+
+// ── REVEAL ──
+document.querySelectorAll('.reveal').forEach((el,i)=>{
+  el.style.transitionDelay=(i%5)*.08+'s';
+  new IntersectionObserver(e=>{if(e[0].isIntersecting){el.classList.add('visible')}},{threshold:.1}).observe(el);
+});
+
+// ── NAV ACTIVE ──
+document.querySelectorAll('section[id]').forEach(s=>{
+  new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){
+      document.querySelectorAll('.top-nav a').forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector(`.top-nav a[href="#${s.id}"]`);
+      if(a)a.classList.add('active');
+    }
+  },{threshold:.4}).observe(s);
+});
+
+// ── COUNTERS ──
+document.querySelectorAll('[data-target]').forEach(el=>{
+  new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){
+      const t=parseFloat(el.dataset.target),d=parseInt(el.dataset.dec)||0,suf=el.dataset.suf||'';
+      let c=0,step=t/110;
+      const tm=setInterval(()=>{c=Math.min(c+step,t);el.textContent=c.toFixed(d)+suf;if(c>=t)clearInterval(tm)},16);
+      e[0].target._obs.disconnect();
+    }
+  },{threshold:.5}).observe(el);
+  // store observer ref
+  const obs=new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){
+      const t=parseFloat(el.dataset.target),d=parseInt(el.dataset.dec)||0,suf=el.dataset.suf||'';
+      let c=0;
+      const step=t/110;
+      const tm=setInterval(()=>{c=Math.min(c+step,t);el.textContent=c.toFixed(d)+suf;if(c>=t)clearInterval(tm)},16);
+      obs.disconnect();
+    }
+  },{threshold:.5});
+  obs.observe(el);
+  el._obs=obs;
+});
+
+// ── R2 BARS ──
+document.querySelectorAll('.r2f[data-width]').forEach(el=>{
+  new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){setTimeout(()=>el.style.width=el.dataset.width+'%',180)}
+  },{threshold:.3}).observe(el);
+});
+
+// ── MODAL ──
+function openM(icon,title,body){
+  document.getElementById('mIcon').textContent=icon;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mBody').textContent=body;
+  document.getElementById('iModal').classList.add('show');
+}
+function closeM(){document.getElementById('iModal').classList.remove('show')}
+document.getElementById('iModal').addEventListener('click',function(e){if(e.target===this)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+</script>
+</body>
+</html>
